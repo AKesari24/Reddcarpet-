@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wishlist - Redcarpet</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <a href="index.html"><h1><i class="fas fa-gem"></i> Redcarpet</h1></a>
+            </div>
+            
+            <div class="header-actions">
+                <a href="cart.html" class="action-btn">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="badge" id="cart-count">0</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Wishlist Section -->
+    <section class="wishlist-section">
+        <div class="container">
+            <h2>My Wishlist</h2>
+            <div class="products-grid" id="wishlistGrid">
+                <!-- Wishlist items will be loaded here -->
+            </div>
+        </div>
+    </section>
+
+    <script>
+        window.onload = function() {
+            loadWishlist();
+            updateCartCount();
+        };
+
+        function loadWishlist() {
+            const wishlist = JSON.parse(localStorage.getItem('wishlist') || '[]');
+            const wishlistGrid = document.getElementById('wishlistGrid');
+            
+            if (wishlist.length === 0) {
+                wishlistGrid.innerHTML = '<div class="empty-wishlist"><h3>Your wishlist is empty</h3><a href="index.html" class="btn btn-primary">Continue Shopping</a></div>';
+                return;
+            }
+            
+            wishlistGrid.innerHTML = wishlist.map(product => {
+                const sellingPrice = product.originalPrice * (1 - product.discount / 100);
+                return `
+                    <div class="product-card">
+                        <div class="product-image">
+                            <img src="${product.image}" alt="${product.name}">
+                            <button class="wishlist-btn active" onclick="removeFromWishlist(${product.id})">
+                                <i class="fas fa-heart"></i>
+                            </button>
+                        </div>
+                        <div class="product-info">
+                            <h3>${product.name}</h3>
+                            <div class="product-price">
+                                <span class="current-price">₹${sellingPrice.toFixed(2)}</span>
+                                ${product.discount > 0 ? `
+                                    <span class="original-price">₹${product.originalPrice}</span>
+                                    <span class="discount">${product.discount}% OFF</span>
+                                ` : ''}
+                            </div>
+                            <div class="product-actions">
+                                <button class="btn btn-primary" onclick="addToCart(${product.id})">Add to Cart</button>
+                                <a href="product-detail.html?id=${product.id}" class="btn btn-outline">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function removeFromWishlist(productId) {
+            let wishlist = JSON.parse(localStorage.getItem('wishlist') || '[]');
+            wishlist = wishlist.filter(item => item.id !== productId);
+            localStorage.setItem('wishlist', JSON.stringify(wishlist));
+            loadWishlist();
+        }
+
+        function addToCart(productId) {
+            const wishlist = JSON.parse(localStorage.getItem('wishlist') || '[]');
+            const product = wishlist.find(item => item.id === productId);
+            
+            if (!product) return;
+            
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            const existingItem = cart.find(item => item.id === productId);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({...product, quantity: 1});
+            }
+            
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartCount();
+            alert('Added to cart!');
+        }
+
+        function updateCartCount() {
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            const count = cart.reduce((total, item) => total + item.quantity, 0);
+            document.getElementById('cart-count').textContent = count;
+        }
+    </script>
+</body>
+</html>

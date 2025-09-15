@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart - Redcarpet</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <a href="index.html"><h1><i class="fas fa-gem"></i> Redcarpet</h1></a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Cart Section -->
+    <section class="cart-section">
+        <div class="container">
+            <h2>Shopping Cart</h2>
+            <div class="cart-content">
+                <div class="cart-items" id="cartItems">
+                    <!-- Cart items will be loaded here -->
+                </div>
+                
+                <div class="cart-summary">
+                    <div class="summary-card">
+                        <h3>Order Summary</h3>
+                        <div class="summary-row">
+                            <span>Subtotal:</span>
+                            <span id="subtotal">₹0</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Discount:</span>
+                            <span id="totalDiscount">₹0</span>
+                        </div>
+                        <div class="summary-row total">
+                            <span>Total:</span>
+                            <span id="totalAmount">₹0</span>
+                        </div>
+                        <button class="btn btn-primary btn-checkout" onclick="proceedToCheckout()">
+                            Proceed to Checkout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Order Confirmation Modal -->
+    <div class="modal" id="orderModal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('orderModal')">&times;</span>
+            <h2>Confirm Your Order</h2>
+            <form id="orderForm">
+                <div class="form-group">
+                    <label for="customerName">Full Name</label>
+                    <input type="text" id="customerName" required>
+                </div>
+                <div class="form-group">
+                    <label for="customerMobile">Mobile Number</label>
+                    <input type="tel" id="customerMobile" required>
+                </div>
+                <div class="form-group">
+                    <label for="customerEmail">Email</label>
+                    <input type="email" id="customerEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="customerAddress">Address</label>
+                    <textarea id="customerAddress" required></textarea>
+                </div>
+                <div class="order-items">
+                    <h3>Order Items:</h3>
+                    <div id="orderItemsList"></div>
+                </div>
+                <button type="submit" class="btn btn-primary">Place Order</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal" id="successModal">
+        <div class="modal-content">
+            <h2><i class="fas fa-check-circle" style="color: #4CAF50;"></i></h2>
+            <h3>Order Placed Successfully!</h3>
+            <p>Our team will contact you soon.</p>
+            <button class="btn btn-primary" onclick="closeModal('successModal'); window.location.href='index.html'">Continue Shopping</button>
+        </div>
+    </div>
+
+    <script>
+        let cartItems = [];
+
+        window.onload = function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('checkout') === 'true') {
+                cartItems = JSON.parse(localStorage.getItem('tempCart') || '[]');
+            } else {
+                cartItems = JSON.parse(localStorage.getItem('cart') || '[]');
+            }
+            
+            loadCartItems();
+            updateSummary();
+        };
+
+        function loadCartItems() {
+            const cartContainer = document.getElementById('cartItems');
+            
+            if (cartItems.length === 0) {
+                cartContainer.innerHTML = '<div class="empty-cart"><h3>Your cart is empty</h3><a href="index.html" class="btn btn-primary">Continue Shopping</a></div>';
+                return;
+            }
+            
+            cartContainer.innerHTML = cartItems.map(item => {
+                const sellingPrice = item.originalPrice * (1 - item.discount / 100);
+                return `
+                    <div class="cart-item">
+                        <img src="${item.image}" alt="${item.name}">
+                        <div class="item-details">
+                            <h3>${item.name}</h3>
+                            <p class="item-price">₹${sellingPrice.toFixed(2)}</p>
+                            <div class="quantity-controls">
+                                <button onclick="updateQuantity(${item.id}, -1)">-</button>
+                                <span>${item.quantity}</span>
+                                <button onclick="updateQuantity(${item.id}, 1)">+</button>
+                            </div>
+                        </div>
+                        <div class="item-actions">
+                            <button class="btn btn-danger" onclick="removeFromCart(${item.id})">Remove</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateQuantity(productId, change) {
+            const itemIndex = cartItems.findIndex(item => item.id === productId);
+            if (itemIndex !== -1) {
+                cartItems[itemIndex].quantity += change;
+                if (cartItems[itemIndex].quantity <= 0) {
+                    cartItems.splice(itemIndex, 1);
+                }
+                localStorage.setItem('cart', JSON.stringify(cartItems));
+                loadCartItems();
+                updateSummary();
+            }
+        }
+
+        function removeFromCart(productId) {
+            cartItems = cartItems.filter(item => item.id !== productId);
+            localStorage.setItem('cart', JSON.stringify(cartItems));
+            loadCartItems();
+            updateSummary();
+        }
+
+        function updateSummary() {
+            let subtotal = 0;
+            let totalDiscount = 0;
+            
+            cartItems.forEach(item => {
+                const itemSubtotal = item.originalPrice * item.quantity;
+                const itemDiscount = (item.originalPrice * item.discount / 100) * item.quantity;
+                subtotal += itemSubtotal;
+                totalDiscount += itemDiscount;
+            });
+            
+            const total = subtotal - totalDiscount;
+            
+            document.getElementById('subtotal').textContent = '₹' + subtotal.toFixed(2);
+            document.getElementById('totalDiscount').textContent = '₹' + totalDiscount.toFixed(2);
+            document.getElementById('totalAmount').textContent = '₹' + total.toFixed(2);
+        }
+
+        function proceedToCheckout() {
+            if (cartItems.length === 0) {
+                alert('Your cart is empty!');
+                return;
+            }
+            
+            // Check if user is logged in
+            const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+            if (!currentUser) {
+                alert('Please login to place an order!');
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // Load order items in modal
+            const orderItemsList = document.getElementById('orderItemsList');
+            orderItemsList.innerHTML = cartItems.map(item => {
+                const sellingPrice = item.originalPrice * (1 - item.discount / 100);
+                return `
+                    <div class="order-item">
+                        <span>${item.name} x ${item.quantity}</span>
+                        <span>₹${(sellingPrice * item.quantity).toFixed(2)}</span>
+                    </div>
+                `;
+            }).join('');
+            
+            document.getElementById('orderModal').style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Order Form Handler
+        document.getElementById('orderForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Check if user is logged in
+            const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+            if (!currentUser) {
+                alert('Please login to place an order!');
+                closeModal('orderModal');
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            const orderData = {
+                id: Date.now(),
+                customerName: document.getElementById('customerName').value,
+                customerMobile: document.getElementById('customerMobile').value,
+                customerEmail: document.getElementById('customerEmail').value,
+                customerAddress: document.getElementById('customerAddress').value,
+                items: cartItems,
+                orderDate: new Date().toISOString(),
+                status: 'pending',
+                userId: currentUser.id
+            };
+            
+            // Calculate total
+            let total = 0;
+            orderData.items.forEach(item => {
+                const sellingPrice = item.originalPrice * (1 - item.discount / 100);
+                total += sellingPrice * item.quantity;
+            });
+            orderData.total = total;
+            
+            // Update product quantities
+            const products = JSON.parse(localStorage.getItem('products') || '[]');
+            orderData.items.forEach(orderItem => {
+                const productIndex = products.findIndex(p => p.id === orderItem.id);
+                if (productIndex !== -1) {
+                    products[productIndex].quantity -= orderItem.quantity;
+                    if (products[productIndex].quantity <= 0) {
+                        products[productIndex].quantity = 0;
+                        products[productIndex].status = 'sold-out';
+                    }
+                }
+            });
+            
+            // Save updated products
+            localStorage.setItem('products', JSON.stringify(products));
+            
+            // Save order
+            const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+            orders.push(orderData);
+            localStorage.setItem('orders', JSON.stringify(orders));
+            
+            // Clear cart
+            localStorage.removeItem('cart');
+            localStorage.removeItem('tempCart');
+            
+            // Show success modal
+            closeModal('orderModal');
+            document.getElementById('successModal').style.display = 'block';
+        });
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        };
+    </script>
+</body>
+</html>

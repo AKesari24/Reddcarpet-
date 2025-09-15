@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Redcarpet</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <a href="index.html"><h1><i class="fas fa-gem"></i> Redcarpet Admin</h1></a>
+            </div>
+            
+            <div class="header-actions">
+                <a href="index.html" class="btn btn-outline">Back to Store</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Admin Dashboard -->
+    <section class="admin-section">
+        <div class="container">
+            <div class="admin-tabs">
+                <button class="tab-btn active" onclick="showAdminTab('orders')">Orders</button>
+                <button class="tab-btn" onclick="showAdminTab('products')">Products</button>
+                <button class="tab-btn" onclick="showAdminTab('inventory')">Inventory</button>
+                <button class="tab-btn" onclick="showAdminTab('customers')">Customers</button>
+            </div>
+
+            <!-- Orders Tab -->
+            <div class="tab-content active" id="orders">
+                <div class="section-header">
+                    <h2>Orders Management</h2>
+                </div>
+                <div class="orders-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Items</th>
+                                <th>Total</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersTable">
+                            <!-- Orders will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Products Tab -->
+            <div class="tab-content" id="products">
+                <div class="section-header">
+                    <h2>Products Management</h2>
+                    <button class="btn btn-primary" onclick="showAddProductModal()">Add Product</button>
+                </div>
+                <div class="products-grid admin-products" id="adminProductsGrid">
+                    <!-- Products will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Inventory Tab -->
+            <div class="tab-content" id="inventory">
+                <div class="section-header">
+                    <h2>Inventory Management</h2>
+                </div>
+                <div class="inventory-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>SKU</th>
+                                <th>Product Name</th>
+                                <th>Category</th>
+                                <th>Current Stock</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryTable">
+                            <!-- Inventory will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Customers Tab -->
+            <div class="tab-content" id="customers">
+                <div class="section-header">
+                    <h2>Customers</h2>
+                </div>
+                <div class="customers-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Type</th>
+                                <th>Orders</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customersTable">
+                            <!-- Customers will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Add Product Modal -->
+    <div class="modal" id="addProductModal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('addProductModal')">&times;</span>
+            <h2>Add New Product</h2>
+            <form id="addProductForm">
+                <div class="form-group">
+                    <label for="productSku">SKU (Unique Product Code)</label>
+                    <input type="text" id="productSku" required placeholder="e.g., NK001, ER002">
+                </div>
+                <div class="form-group">
+                    <label for="productName">Product Name</label>
+                    <input type="text" id="productName" required>
+                </div>
+                <div class="form-group">
+                    <label for="productDescription">Description</label>
+                    <textarea id="productDescription" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="productCategory">Category</label>
+                    <select id="productCategory" required>
+                        <option value="new-trending">New & Trending</option>
+                        <option value="necklace-sets">Necklace Sets</option>
+                        <option value="gold-necklaces">Gold Necklaces</option>
+                        <option value="silver-necklaces">Silver Necklaces</option>
+                        <option value="diamond-necklaces">Diamond Necklaces</option>
+                        <option value="earrings">Earrings</option>
+                        <option value="stud-earrings">Stud Earrings</option>
+                        <option value="drop-earrings">Drop Earrings</option>
+                        <option value="hoop-earrings">Hoop Earrings</option>
+                        <option value="watches">Watches</option>
+                        <option value="bridal-jewellery">Bridal Jewellery</option>
+                        <option value="other-jewellery">Other Jewellery</option>
+                        <option value="sarees">Sarees</option>
+                        <option value="silk-sarees">Silk Sarees</option>
+                        <option value="cotton-sarees">Cotton Sarees</option>
+                        <option value="designer-sarees">Designer Sarees</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="productQuantity">Quantity in Stock</label>
+                    <input type="number" id="productQuantity" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="originalPrice">Original Price (₹)</label>
+                    <input type="number" id="originalPrice" required>
+                </div>
+                <div class="form-group">
+                    <label for="discount">Discount (%)</label>
+                    <input type="number" id="discount" min="0" max="100" value="0">
+                </div>
+                <div class="form-group">
+                    <label for="productImage">Image URL</label>
+                    <input type="url" id="productImage" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Add Product</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Update Stock Modal -->
+    <div class="modal" id="updateStockModal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('updateStockModal')">&times;</span>
+            <h2>Update Stock</h2>
+            <form id="updateStockForm">
+                <div class="form-group">
+                    <label for="stockProductName">Product</label>
+                    <input type="text" id="stockProductName" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="currentStock">Current Stock</label>
+                    <input type="number" id="currentStock" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="newStock">New Stock Quantity</label>
+                    <input type="number" id="newStock" min="0" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Update Stock</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="admin.js"></script>
+</body>
+</html>

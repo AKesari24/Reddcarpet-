@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details - Redcarpet</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <a href="index.html"><h1><i class="fas fa-gem"></i> Redcarpet</h1></a>
+            </div>
+            
+            <div class="header-actions">
+                <a href="wishlist.html" class="action-btn">
+                    <i class="fas fa-heart"></i>
+                    <span class="badge" id="wishlist-count">0</span>
+                </a>
+                <a href="cart.html" class="action-btn">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="badge" id="cart-count">0</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Product Details -->
+    <section class="product-detail-section">
+        <div class="container">
+            <div class="product-detail-grid">
+                <div class="product-images">
+                    <div class="main-image">
+                        <img id="mainImage" src="" alt="Product Image">
+                    </div>
+                    <div class="image-gallery">
+                        <!-- Additional images will be added here -->
+                    </div>
+                </div>
+                
+                <div class="product-info">
+                    <h1 id="productTitle"></h1>
+                    <div class="product-price">
+                        <span class="current-price" id="sellingPrice"></span>
+                        <span class="original-price" id="originalPrice"></span>
+                        <span class="discount" id="discountPercentage"></span>
+                    </div>
+                    
+                    <div class="product-description">
+                        <h3>Description</h3>
+                        <p id="productDescription"></p>
+                    </div>
+                    
+                    <div class="product-status" id="productStatus">
+                        <span class="status-badge available">Available</span>
+                    </div>
+                    
+                    <div class="product-actions">
+                        <button class="btn btn-outline" onclick="addToWishlist()">
+                            <i class="fas fa-heart"></i> Add to Wishlist
+                        </button>
+                        <button class="btn btn-primary" onclick="addToCart()">
+                            <i class="fas fa-shopping-cart"></i> Add to Cart
+                        </button>
+                        <button class="btn btn-success" onclick="buyNow()">
+                            Buy Now
+                        </button>
+                    </div>
+                    
+                    <!-- Admin Actions -->
+                    <div class="admin-actions" id="adminActions" style="display: none;">
+                        <h3>Admin Actions</h3>
+                        <button class="btn btn-warning" onclick="toggleProductStatus()">
+                            Toggle Status
+                        </button>
+                        <button class="btn btn-danger" onclick="deleteProduct()">
+                            Delete Product
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        let currentProduct = null;
+
+        window.onload = function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const productId = urlParams.get('id');
+            
+            if (productId) {
+                loadProduct(productId);
+            }
+            
+            updateCartCount();
+            updateWishlistCount();
+            checkAdminStatus();
+        };
+
+        function loadProduct(productId) {
+            const products = JSON.parse(localStorage.getItem('products') || '[]');
+            currentProduct = products.find(p => p.id == productId);
+            
+            if (!currentProduct) {
+                alert('Product not found');
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            // Update product details
+            document.getElementById('mainImage').src = currentProduct.image;
+            document.getElementById('productTitle').textContent = currentProduct.name;
+            document.getElementById('productDescription').textContent = currentProduct.description;
+            
+            const sellingPrice = currentProduct.originalPrice * (1 - currentProduct.discount / 100);
+            document.getElementById('sellingPrice').textContent = '₹' + sellingPrice.toFixed(2);
+            document.getElementById('originalPrice').textContent = '₹' + currentProduct.originalPrice;
+            document.getElementById('discountPercentage').textContent = currentProduct.discount + '% OFF';
+            
+            // Update status
+            const statusElement = document.getElementById('productStatus');
+            const statusBadge = statusElement.querySelector('.status-badge');
+            if (currentProduct.status === 'sold-out') {
+                statusBadge.textContent = 'Sold Out';
+                statusBadge.className = 'status-badge sold-out';
+                document.querySelector('.product-actions').style.display = 'none';
+            } else {
+                statusBadge.textContent = 'Available';
+                statusBadge.className = 'status-badge available';
+            }
+        }
+
+        function addToWishlist() {
+            if (!currentProduct) return;
+            
+            const wishlist = JSON.parse(localStorage.getItem('wishlist') || '[]');
+            if (!wishlist.find(item => item.id === currentProduct.id)) {
+                wishlist.push(currentProduct);
+                localStorage.setItem('wishlist', JSON.stringify(wishlist));
+                updateWishlistCount();
+                alert('Added to wishlist!');
+            } else {
+                alert('Already in wishlist!');
+            }
+        }
+
+        function addToCart() {
+            if (!currentProduct) return;
+            
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            const existingItem = cart.find(item => item.id === currentProduct.id);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({...currentProduct, quantity: 1});
+            }
+            
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartCount();
+            alert('Added to cart!');
+        }
+
+        function buyNow() {
+            if (!currentProduct) return;
+            
+            const cart = [{...currentProduct, quantity: 1}];
+            localStorage.setItem('tempCart', JSON.stringify(cart));
+            window.location.href = 'cart.html?checkout=true';
+        }
+
+        function updateCartCount() {
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            const count = cart.reduce((total, item) => total + item.quantity, 0);
+            document.getElementById('cart-count').textContent = count;
+        }
+
+        function updateWishlistCount() {
+            const wishlist = JSON.parse(localStorage.getItem('wishlist') || '[]');
+            document.getElementById('wishlist-count').textContent = wishlist.length;
+        }
+
+        function checkAdminStatus() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+            if (currentUser.type === 'admin') {
+                document.getElementById('adminActions').style.display = 'block';
+            }
+        }
+
+        function toggleProductStatus() {
+            if (!currentProduct) return;
+            
+            const products = JSON.parse(localStorage.getItem('products') || '[]');
+            const productIndex = products.findIndex(p => p.id === currentProduct.id);
+            
+            if (productIndex !== -1) {
+                products[productIndex].status = products[productIndex].status === 'available' ? 'sold-out' : 'available';
+                localStorage.setItem('products', JSON.stringify(products));
+                location.reload();
+            }
+        }
+
+        function deleteProduct() {
+            if (!currentProduct) return;
+            
+            if (confirm('Are you sure you want to delete this product?')) {
+                const products = JSON.parse(localStorage.getItem('products') || '[]');
+                const updatedProducts = products.filter(p => p.id !== currentProduct.id);
+                localStorage.setItem('products', JSON.stringify(updatedProducts));
+                alert('Product deleted successfully!');
+                window.location.href = 'index.html';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Redcarpet - Premium Jewelry & Sarees</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <h1><i class="fas fa-gem"></i> Redcarpet</h1>
+            </div>
+            
+            <nav class="nav">
+                <ul class="nav-list">
+                    <li><a href="#" data-category="new-trending">New & Trending</a></li>
+                    <li class="dropdown-nav">
+                        <a href="#" data-category="necklace-sets">Necklace Sets <i class="fas fa-chevron-down"></i></a>
+                        <div class="dropdown-content">
+                            <a href="#" data-category="gold-necklaces">Gold Necklaces</a>
+                            <a href="#" data-category="silver-necklaces">Silver Necklaces</a>
+                            <a href="#" data-category="diamond-necklaces">Diamond Necklaces</a>
+                        </div>
+                    </li>
+                    
+                    <li class="dropdown-nav">
+                        <a href="#" data-category="earrings">Earrings <i class="fas fa-chevron-down"></i></a>
+                        <div class="dropdown-content">
+                            <a href="#" data-category="stud-earrings">Stud Earrings</a>
+                            <a href="#" data-category="drop-earrings">Drop Earrings</a>
+                            <a href="#" data-category="hoop-earrings">Hoop Earrings</a>
+                        </div>
+                    </li>
+                    <li><a href="#" data-category="watches">Watches</a></li>
+                    <li><a href="#" data-category="bridal-jewellery">Bridal Jewellery</a></li>
+                    <li><a href="#" data-category="other-jewellery">Other Jewellery</a></li>
+                    
+                    <li class="dropdown-nav">
+                        <a href="#" data-category="sarees">Sarees <i class="fas fa-chevron-down"></i></a>
+                        <div class="dropdown-content">
+                            <a href="#" data-category="silk-sarees">Silk Sarees</a>
+                            <a href="#" data-category="cotton-sarees">Cotton Sarees</a>
+                            <a href="#" data-category="designer-sarees">Designer Sarees</a>
+                        </div>
+                    </li>
+                    <li><a href="about.html">About</a></li>
+                </ul>
+            </nav>
+            <div class="header-actions">
+                <div class="search-container">
+                    <input type="text" id="searchInput" placeholder="Search products..." class="search-input">
+                    <button onclick="searchProducts()" class="search-btn">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+                <a href="wishlist.html" class="action-btn">
+                    <i class="fas fa-heart"></i>
+                    <span class="badge" id="wishlist-count">0</span>
+                </a>
+                <a href="cart.html" class="action-btn">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="badge" id="cart-count">0</span>
+                </a>
+                <div class="user-menu">
+                    <button class="user-btn" id="userBtn">
+                        <i class="fas fa-user"></i>
+                        <span id="userName">Login</span>
+                    </button>
+                    <div class="dropdown" id="userDropdown">
+                        <a href="login.html" id="loginLink">Login</a>
+                        <a href="admin.html" id="adminLink" style="display: none;">Admin Panel</a>
+                        <a href="#" id="logoutLink" style="display: none;">Logout</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Carousel -->
+    <section class="carousel-section">
+        <div class="carousel-container">
+            <div class="carousel-slide active">
+                <img src="https://images.pexels.com/photos/1454171/pexels-photo-1454171.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Jewelry Collection">
+                <div class="carousel-content">
+                    <h2>Exquisite Jewelry Collection</h2>
+                    <p>Discover our premium range of handcrafted jewelry</p>
+                </div>
+            </div>
+            <div class="carousel-slide">
+                <img src="https://images.pexels.com/photos/1070363/pexels-photo-1070363.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Bridal Collection">
+                <div class="carousel-content">
+                    <h2>Bridal Collection</h2>
+                    <p>Make your special day unforgettable</p>
+                </div>
+            </div>
+            <div class="carousel-slide">
+                <img src="https://images.pexels.com/photos/6980303/pexels-photo-6980303.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Sarees Collection">
+                <div class="carousel-content">
+                    <h2>Designer Sarees</h2>
+                    <p>Elegant sarees for every occasion</p>
+                </div>
+            </div>
+            <button class="carousel-btn prev" onclick="changeSlide(-1)">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <button class="carousel-btn next" onclick="changeSlide(1)">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+    </section>
+
+    <!-- Discount Banners -->
+    <section class="discount-banners">
+        <div class="container">
+            <div class="banner-row">
+                <div class="banner-card">
+                    <i class="fas fa-percentage"></i>
+                    <h3>Up to 50% OFF</h3>
+                    <p>On Necklace Sets</p>
+                </div>
+                <div class="banner-card">
+                    <i class="fas fa-gem"></i>
+                    <h3>Buy 2 Get 1 Free</h3>
+                    <p>On Earrings</p>
+                </div>
+                <div class="banner-card">
+                    <i class="fas fa-crown"></i>
+                    <h3>Special Discount</h3>
+                    <p>On Bridal Collection</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <section class="products-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 id="sectionTitle">Featured Products</h2>
+                <button class="btn btn-primary" id="addProductBtn" style="display: none;">Add Product</button>
+            </div>
+            <div class="products-grid" id="productsGrid">
+                <!-- Products will be dynamically loaded here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Add Product Modal -->
+    <div class="modal" id="addProductModal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('addProductModal')">&times;</span>
+            <h2>Add New Product</h2>
+            <form id="addProductForm">
+                <div class="form-group">
+                    <label for="productSku">SKU (Unique Product Code)</label>
+                    <input type="text" id="productSku" required placeholder="e.g., NK001, ER002">
+                </div>
+                <div class="form-group">
+                    <label for="productName">Product Name</label>
+                    <input type="text" id="productName" required>
+                </div>
+                <div class="form-group">
+                    <label for="productDescription">Description</label>
+                    <textarea id="productDescription" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="productCategory">Category</label>
+                    <select id="productCategory" required>
+                        <option value="new-trending">New & Trending</option>
+                        <option value="necklace-sets">Necklace Sets</option>
+                        <option value="gold-necklaces">Gold Necklaces</option>
+                        <option value="silver-necklaces">Silver Necklaces</option>
+                        <option value="diamond-necklaces">Diamond Necklaces</option>
+                        <option value="earrings">Earrings</option>
+                        <option value="stud-earrings">Stud Earrings</option>
+                        <option value="drop-earrings">Drop Earrings</option>
+                        <option value="hoop-earrings">Hoop Earrings</option>
+                        <option value="watches">Watches</option>
+                        <option value="bridal-jewellery">Bridal Jewellery</option>
+                        <option value="other-jewellery">Other Jewellery</option>
+                        <option value="sarees">Sarees</option>
+                        <option value="silk-sarees">Silk Sarees</option>
+                        <option value="cotton-sarees">Cotton Sarees</option>
+                        <option value="designer-sarees">Designer Sarees</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="productQuantity">Quantity in Stock</label>
+                    <input type="number" id="productQuantity" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="originalPrice">Original Price (₹)</label>
+                    <input type="number" id="originalPrice" required>
+                </div>
+                <div class="form-group">
+                    <label for="discount">Discount (%)</label>
+                    <input type="number" id="discount" min="0" max="100" value="0">
+                </div>
+                <div class="form-group">
+                    <label for="productImage">Image URL</label>
+                    <input type="url" id="productImage" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Add Product</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Order Confirmation Modal -->
+    <div class="modal" id="orderModal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('orderModal')">&times;</span>
+            <h2>Confirm Your Order</h2>
+            <form id="orderForm">
+                <div class="form-group">
+                    <label for="customerName">Full Name</label>
+                    <input type="text" id="customerName" required>
+                </div>
+                <div class="form-group">
+                    <label for="customerMobile">Mobile Number</label>
+                    <input type="tel" id="customerMobile" required>
+                </div>
+                <div class="form-group">
+                    <label for="customerEmail">Email</label>
+                    <input type="email" id="customerEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="customerAddress">Address</label>
+                    <textarea id="customerAddress" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Place Order</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal" id="successModal">
+        <div class="modal-content">
+            <h2><i class="fas fa-check-circle" style="color: #4CAF50;"></i></h2>
+            <h3>Order Placed Successfully!</h3>
+            <p>Our team will contact you soon.</p>
+            <button class="btn btn-primary" onclick="closeModal('successModal')">Continue Shopping</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
